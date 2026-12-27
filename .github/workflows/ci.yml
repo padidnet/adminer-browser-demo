@@ -10,25 +10,9 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: download latest Adminer release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/fetch-adminer.mjs demo/adminer.php
-      - name: install php-wasm runtime packages
-        run: npm install --no-save --no-package-lock --ignore-scripts php-cgi-wasm@latest php-wasm-sqlite@latest php-wasm-zlib@latest
-      - name: build browser demo
-        run: node scripts/build-static-demo.mjs
-      - name: validate built browser demo
-        run: npm run check
-      - name: publish browser demo to gh-pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: bash scripts/publish-demo-branch.sh dist-static-demo gh-pages "Update Adminer browser demo"
+  demo:
+    uses: padidnet/php-wasm-static-template/.github/workflows/static-demo.yml@main
+    with:
+      prepare_command: node scripts/fetch-adminer.mjs demo/adminer.php
+      publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      publish_message: Update Adminer browser demo

@@ -1,5 +1,5 @@
-node_modules/
-dist-static-demo/
-demo/adminer.php
-*.log
 node_modules
+dist-static-demo
+demo/adminer.php
+package-lock.json
+*.log

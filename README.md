@@ -5,7 +5,7 @@
 <h1 align="center">Adminer Browser Demo</h1>
 
 <p align="center">
-  Real PHP 8.4, SQLite, and the official unmodified Adminer release running entirely in the browser on static GitHub Pages.
+  Official unmodified Adminer running entirely in the browser on static GitHub Pages.
 </p>
 
 <p align="center">
@@ -16,109 +16,66 @@
   <img src="assets/loading.png" alt="Loading screen showing parallel per-asset download and verification progress" width="640">
 </p>
 
-## What is this?
+## About this repo
 
-A zero-server way to run Adminer:
+This is a **lean example** built with
+[`php-wasm-static-template`](https://github.com/padidnet/php-wasm-static-template).
+All runtime, loader, Service Worker, build, validation, serving, publishing, and
+setup documentation live in the template repository:
 
-- **Official Adminer release** downloaded from upstream GitHub releases, with
-  the release asset SHA-256 digest verified during every build. No Adminer
-  theming or patching.
-- **Real PHP 8.4 WebAssembly + SQLite** in a Service Worker through
-  [`php-cgi-wasm`](https://github.com/seanmorris/php-wasm) and
-  [`php-wasm-sqlite`](https://github.com/seanmorris/php-wasm) — no PHP server,
-  no database server, no backend.
-- **No-auth SQLite demo** with a small sample database seeded from
-  `demo/schema.sql` + `demo/static/schema.sqlite.sql`. Changes persist locally
-  in IndexedDB.
-- **Curated loading screen** with an inline logo, repository link, parallel
-  downloads (max 5), per-asset progress bars, SHA-256 verification states, and
-  a visible PHP runtime startup state.
-- **Incremental updates** using per-file content hashes. Theme/app updates only
-  download changed files; unchanged PHP-WASM/SQLite dependencies stay cached.
-- **Deep links and offline reloads** via a `404.html` Service Worker bootstrap.
-- **No remote assets** in the loader; the logo and icon are inline SVG.
+- **Template:** <https://github.com/padidnet/php-wasm-static-template>
+- **Step-by-step guide:** [docs/guide.md](https://github.com/padidnet/php-wasm-static-template/blob/main/docs/guide.md)
+- **Configuration reference:** [docs/config.md](https://github.com/padidnet/php-wasm-static-template/blob/main/docs/config.md)
+- **Limitations:** [docs/limitations.md](https://github.com/padidnet/php-wasm-static-template/blob/main/docs/limitations.md)
+- **Architecture:** [docs/architecture.md](https://github.com/padidnet/php-wasm-static-template/blob/main/docs/architecture.md)
+
+This repo only contains the Adminer-specific pieces:
+
+```text
+php-wasm.config.mjs        Adminer extensions, preloads, seed, routes, publisher
+site.config.json           loader title, tagline, and repository link
+assets/logo.svg            inline Adminer-browser logo / favicon
+assets/loading.png         README preview image
+scripts/fetch-adminer.mjs  fetches latest official Adminer + verifies SHA-256
+demo/schema.sql            sample rows (INSERT statements)
+demo/static/schema.sqlite.sql  SQLite schema
+demo/static/files/index.php    no-auth SQLite wrapper around adminer.php
+.github/workflows/ci.yml   delegates build/publish to the template workflow
+```
+
+## How it runs
+
+The template downloads the latest official Adminer release with verified
+SHA-256, installs `php-cgi-wasm`, `php-wasm-sqlite`, and `php-wasm-zlib`,
+builds `dist-static-demo/`, validates every content hash, and publishes it to
+`gh-pages`:
+
+- **Real PHP 8.4 + SQLite** in a browser Service Worker — no server, no auth,
+  DB state persisted locally in IndexedDB.
+- **Official Adminer release**, unmodified and unthemed.
+- **Curated loader** with inline logo/repo link, incremental content-hash
+  cache, parallel downloads (max 5), per-asset progress, SHA-256 verification,
+  and runtime startup state.
+- **Deep links** handled through `404.html` and the Service Worker.
+
+## Run locally
+
+```sh
+npm install
+npm run build
+npm run validate
+npm run serve
+```
+
+Open <http://127.0.0.1:8080/>.
 
 ## Related
 
-- The themed, r3panel-integrated showcase: [padidnet.github.io/adminer-r3panel-theme](https://padidnet.github.io/adminer-r3panel-theme/) ([source](https://github.com/padidnet/adminer-r3panel-theme)).
-- This repository is the unthemed, upstream-first sibling.
+- Themed r3panel showcase: <https://padidnet.github.io/adminer-r3panel-theme/> ([source](https://github.com/padidnet/adminer-r3panel-theme))
+- Plain PHP + SQLite example: [`examples/sqlite`](https://github.com/padidnet/php-wasm-static-template/tree/main/examples/sqlite)
 
-## Quick start
+## License
 
-Requirements: Node 22+, Python 3 (for the SQLite seed build), and a browser.
-
-```sh
-node scripts/fetch-adminer.mjs demo/adminer.php
-npm install --no-save --no-package-lock --ignore-scripts \
-  php-cgi-wasm@latest php-wasm-sqlite@latest php-wasm-zlib@latest
-node scripts/build-static-demo.mjs
-PORT=8080 node scripts/serve-demo.mjs
-```
-
-Open `http://127.0.0.1:8080/`.
-
-The GitHub Actions workflow (`.github/workflows/ci.yml`) repeats the same steps
-on every push to `main`, then publishes the static build to the `gh-pages`
-branch with `scripts/publish-demo-branch.sh`. Enable GitHub Pages for the
-`gh-pages` branch root in repository settings, and allow workflows read/write
-permission so CI can publish.
-
-## Repository layout
-
-```text
-runtime/
-  loader/bootstrap.js   shared loading-page logic (parallel downloads + SHA-256)
-  loader/loader.css     loading-page styles
-  pages/index.html      root loader template
-  pages/404.html        deep-link fallback template
-  sw.mjs                PHP-WASM Service Worker template (hash map injected)
-scripts/
-  fetch-adminer.mjs     latest official Adminer + SHA-256 verification
-  build-static-demo.mjs build dist-static-demo/ with content-addressed manifest
-  serve-demo.mjs        local static server with 404 fallback and MIME types
-  validate.mjs          verifies manifest hashes, loader markers, SW syntax
-  publish-demo-branch.sh history-preserving gh-pages publisher
-demo/
-  schema.sql            sample data / INSERT statements
-  static/schema.sqlite.sql  SQLite DDL
-  static/files/         Adminer wrapper, form shim
-assets/logo.svg         inline logo / favicon source
-site.config.json        loader title, tagline, and repository link
-docs/guide.md           use this repo as a template for another PHP project
-docs/limitations.md     what browser PHP/SQLite can and cannot do
-docs/architecture.md    request flow, caches, and update model
-```
-
-## Use it for another PHP project
-
-Yes — this is designed as a reusable browser-PHP-on-GitHub-Pages template.
-See the step-by-step guide in [docs/guide.md](docs/guide.md), including:
-
-- replacing the PHP entry point and wrapper;
-- adding preloaded files, extensions, and a SQLite seed;
-- adapting the form shim and Service Worker routes;
-- branding the loader via `site.config.json`, `assets/logo.svg`, and
-  `runtime/loader/loader.css`;
-- GitHub Actions and Pages setup;
-- troubleshooting and deployment updates.
-
-Read [docs/limitations.md](docs/limitations.md) first: this approach is for
-small single-user/browser-local PHP + SQLite tools, not general PHP hosting.
-
-## How it works
-
-The loader downloads `static/manifest.json`, reuses cached content-addressed
-files, downloads missing/changed files up to 5 at a time, verifies each with
-SHA-256, and caches them. The Service Worker runs a PHP 8.4 WebAssembly CGI
-runtime, serves `/app/*` requests locally through PHP + SQLite, caches
-Adminer's own versioned `index.php?file=...` assets, and keeps the persisted
-SQLite database in IndexedDB. See [docs/architecture.md](docs/architecture.md).
-
-## License and credits
-
-- Template, loader, docs, and scripts: MIT (see `LICENSE`).
-- [Adminer](https://www.adminer.org/) is downloaded unmodified from official
-  releases and is licensed under Apache-2.0 or GPL-2.0.
-- [`php-cgi-wasm` / `php-wasm-sqlite` / `php-wasm-zlib`](https://github.com/seanmorris/php-wasm)
-  retain their own licenses; their license files are copied into the deployed
-  `vendor/` directories.
+Template/config scripts are MIT. Adminer is downloaded unmodified from its
+official releases (Apache-2.0 or GPL-2.0). PHP-WASM and extension packages
+retain their own licenses, copied into the deployed `vendor/` directories.

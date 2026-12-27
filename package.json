@@ -3,12 +3,15 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Official Adminer running entirely in the browser on static GitHub Pages",
+  "description": "Official Adminer running entirely in the browser on static GitHub Pages — an example for php-wasm-static-template",
   "scripts": {
-    "fetch-adminer": "node scripts/fetch-adminer.mjs demo/adminer.php",
-    "build:demo": "node scripts/build-static-demo.mjs",
-    "serve:demo": "node scripts/serve-demo.mjs",
-    "validate": "node scripts/validate.mjs",
-    "check": "node scripts/validate.mjs"
+    "adminer": "node scripts/fetch-adminer.mjs demo/adminer.php",
+    "build": "npm run adminer && php-wasm-static install && php-wasm-static build",
+    "validate": "php-wasm-static validate",
+    "serve": "php-wasm-static serve",
+    "publish": "php-wasm-static publish dist-static-demo gh-pages \"Update Adminer browser demo\""
+  },
+  "devDependencies": {
+    "php-wasm-static-template": "github:padidnet/php-wasm-static-template#main"
   }
 }
