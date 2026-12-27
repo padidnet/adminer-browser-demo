@@ -53,6 +53,10 @@ builds `dist-static-demo/`, validates every content hash, and publishes it to
 - **Real PHP 8.4 + SQLite** in a browser Service Worker — no server, no auth,
   DB state persisted locally in IndexedDB.
 - **Official Adminer release**, unmodified and unthemed.
+- **Shared runtime runtime cache**: this app references the canonical runtime
+  manifest published by the template repo; apps on `padidnet.github.io` share
+  the verified runtime through origin-wide Cache Storage, so visiting another
+  app on the same origin does not download PHP-WASM or extensions again.
 - **Curated loader** with inline logo/repo link, incremental content-hash
   cache, parallel downloads (max 5), per-asset progress, SHA-256 verification,
   and runtime startup state.

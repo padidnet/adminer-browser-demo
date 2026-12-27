@@ -76,6 +76,9 @@ export default {
     marker: "/config/demo-seed-version",
   },
   staticFileRequest: { entrypoint: "index.php", param: "file" },
+  sharedRuntime: {
+    manifestUrl: "https://padidnet.github.io/php-wasm-static-template/runtime-manifest.json",
+  },
   siteConfig: "site.config.json",
   logo: "assets/logo.svg",
   labels: { index: "Loading page", fallback: "Deep-link fallback" },
