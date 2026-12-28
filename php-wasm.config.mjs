@@ -84,6 +84,7 @@ export default {
   labels: { index: "Loading page", fallback: "Deep-link fallback" },
   demoBanner: {
     title: "Adminer browser demo",
+    repoUrl: "https://github.com/padidnet/adminer-browser-demo",
   },
   publisher: {
     name: "padidadmin",
