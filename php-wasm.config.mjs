@@ -82,6 +82,9 @@ export default {
   siteConfig: "site.config.json",
   logo: "assets/logo.svg",
   labels: { index: "Loading page", fallback: "Deep-link fallback" },
+  demoBanner: {
+    title: "Adminer browser demo",
+  },
   publisher: {
     name: "padidadmin",
     email: "362358943+padidadmin@users.noreply.github.com",
