@@ -7,12 +7,53 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  demo:
-    uses: padidnet/php-wasm-static-template/.github/workflows/static-demo.yml@main
-    with:
-      prepare_command: node scripts/fetch-adminer.mjs demo/adminer.php
-      publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-      publish_message: Update Adminer browser demo
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install project dependencies
+        run: npm install --no-package-lock
+      - name: Prepare app source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/fetch-adminer.mjs demo/adminer.php
+      - name: Install php-wasm runtime packages
+        run: npx php-wasm-static install
+      - name: Build browser demo
+        run: npx php-wasm-static build
+      - name: Validate browser demo
+        run: npx php-wasm-static validate
+      - name: Configure GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-static-demo
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
