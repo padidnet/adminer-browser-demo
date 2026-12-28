@@ -47,8 +47,8 @@ demo/static/files/index.php    no-auth SQLite wrapper around adminer.php
 
 The template downloads the latest official Adminer release with verified
 SHA-256, installs `php-cgi-wasm`, `php-wasm-sqlite`, and `php-wasm-zlib`,
-builds `dist-static-demo/`, validates every content hash, and publishes it to
-`gh-pages`:
+builds `dist-static-demo/`, validates every content hash, and deploys it to
+GitHub Pages with the Actions pages artifact workflow (no `gh-pages` branch):
 
 - **Real PHP 8.4 + SQLite** in a browser Service Worker — no server, no auth,
   DB state persisted locally in IndexedDB.
